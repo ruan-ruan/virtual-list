@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intersection Observer 虚拟列表演示</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+    }
+    
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+    
+    .tab-btn {
+      padding: 10px 20px;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+    
+    .tab-btn.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+    
+    .tab-content {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .info {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #e7f3ff;
+      border: 1px solid #b3d7ff;
+      border-radius: 4px;
+      color: #004085;
+    }
+    
+    .list-container {
+      margin-top: 20px;
+    }
+    
+    /* 原生JS虚拟列表样式 */
+    .native-list {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Intersection Observer 虚拟列表演示</h1>
+    
+    <div class="info">
+      <h3>技术原理：</h3>
+      <p>使用 Intersection Observer API 监测元素是否进入视口，只渲染进入视口的元素，实现虚拟滚动效果。</p>
+      <h3>优点：</h3>
+      <ul>
+        <li>自动处理元素可见性，无需手动计算滚动位置</li>
+        <li>性能优异，浏览器原生支持</li>
+        <li>代码简洁，易于维护</li>
+        <li>支持动态高度（需配合高度测量）</li>
+      </ul>
+      <h3>测试数据：</h3>
+      <p>数据量：1,000,000 条</p>
+      <p>每条高度：50px</p>
+      <p>可见条数：10条</p>
+      <p>缓冲条数：5条</p>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="native">原生JavaScript</button>
+      <button class="tab-btn" data-tab="react">React</button>
+      <button class="tab-btn" data-tab="vue">Vue</button>
+    </div>
+    
+    <!-- 原生JavaScript版本 -->
+    <div class="tab-content active" id="native">
+      <h2>原生JavaScript实现</h2>
+      <div class="list-container">
+        <div id="native-list" class="native-list"></div>
+      </div>
+    </div>
+    
+    <!-- React版本 -->
+    <div class="tab-content" id="react">
+      <h2>React实现</h2>
+      <div class="list-container">
+        <div id="react-root"></div>
+      </div>
+    </div>
+    
+    <!-- Vue版本 -->
+    <div class="tab-content" id="vue">
+      <h2>Vue实现</h2>
+      <div class="list-container">
+        <div id="vue-root"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 测试数据生成 -->
+  <script>
+    // 生成百万级测试数据
+    function generateData(count) {
+      const data = [];
+      for (let i = 1; i <= count; i++) {
+        data.push(`Item ${i}`);
+      }
+      return data;
+    }
+    
+    const millionData = generateData(1000000);
+    console.log('测试数据生成完成:', millionData.length, '条');
+  </script>
+  
+  <!-- 原生JavaScript版本 -->
+  <script src="./src/native/IntersectionVirtualList.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      console.time('Native Intersection Observer Init');
+      const nativeListEl = document.getElementById('native-list');
+      const nativeList = new IntersectionVirtualList(nativeListEl, {
+        itemHeight: 50,
+        visibleCount: 10,
+        buffer: 5
+      });
+      nativeList.setData(millionData);
+      console.timeEnd('Native Intersection Observer Init');
+      console.log('原生JavaScript Intersection Observer 虚拟列表初始化完成');
+    });
+  </script>
+  
+  <!-- React版本 -->
+  <div id="react-root"></div>
+  <script type="module" src="./src/react/intersection-index.jsx"></script>
+  
+  <!-- Vue版本 -->
+  <div id="vue-root"></div>
+  <script type="module" src="./src/vue/intersection-index.js"></script>
+  
+  <!-- 标签切换逻辑 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabContents = document.querySelectorAll('.tab-content');
+      
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const tabId = this.getAttribute('data-tab');
+          
+          // 更新按钮状态
+          tabBtns.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          
+          // 更新内容显示
+          tabContents.forEach(content => {
+            content.classList.remove('active');
+            if (content.id === tabId) {
+              content.classList.add('active');
+            }
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

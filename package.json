@@ -1,0 +1,19 @@
+{
+  "name": "virtual-list",
+  "version": "1.0.0",
+  "description": "百万级虚拟列表实现（原生JavaScript、React、Vue）",
+  "main": "index.html",
+  "scripts": {
+    "dev": "parcel index.html",
+    "build": "parcel build index.html"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "vue": "^3.3.4"
+  },
+  "devDependencies": {
+    "parcel": "^2.9.3",
+    "@babel/preset-react": "^7.22.5"
+  }
+}

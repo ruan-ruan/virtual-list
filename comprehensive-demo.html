@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>虚拟列表综合演示</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+    }
+    
+    .info {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #e7f3ff;
+      border: 1px solid #b3d7ff;
+      border-radius: 8px;
+      color: #004085;
+    }
+    
+    .info h3 {
+      margin-bottom: 10px;
+    }
+    
+    .info ul {
+      margin-left: 20px;
+      margin-bottom: 15px;
+    }
+    
+    .info li {
+      margin-bottom: 5px;
+    }
+    
+    .framework-tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .framework-btn {
+      padding: 10px 20px;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+    
+    .framework-btn.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+    
+    .implementation-tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .implementation-btn {
+      padding: 8px 16px;
+      border: 1px solid #ddd;
+      background: #f8f9fa;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+    
+    .implementation-btn.active {
+      background: #6c757d;
+      color: white;
+      border-color: #6c757d;
+    }
+    
+    .demo-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    .list-container {
+      margin-top: 20px;
+      min-height: 500px;
+    }
+    
+    .performance-stats {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+    }
+    
+    .stats-item {
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .stats-label {
+      font-weight: bold;
+    }
+    
+    /* 虚拟列表通用样式 */
+    .virtual-list {
+      width: 100%;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .framework-tabs,
+      .implementation-tabs {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .framework-btn,
+      .implementation-btn {
+        width: 100%;
+        max-width: 300px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>虚拟列表综合演示</h1>
+    
+    <div class="info">
+      <h3>实现方法</h3>
+      <ul>
+        <li><strong>传统方法</strong>：基于固定高度和scrollTop计算</li>
+        <li><strong>CSS变换</strong>：使用translate3d触发GPU加速</li>
+        <li><strong>数据分段</strong>：将数据分成固定大小的段</li>
+        <li><strong>Web Worker</strong>：在后台线程处理计算</li>
+        <li><strong>动态高度</strong>：支持不规则高度的列表项</li>
+        <li><strong>Canvas</strong>：使用Canvas直接绘制列表内容</li>
+        <li><strong>Intersection Observer</strong>：自动监测元素可见性</li>
+      </ul>
+      
+      <h3>测试数据</h3>
+      <ul>
+        <li>数据量：1,000,000 条</li>
+        <li>测试环境：现代浏览器</li>
+        <li>性能指标：初始化时间、滚动流畅度、内存占用</li>
+      </ul>
+    </div>
+    
+    <div class="framework-tabs">
+      <button class="framework-btn active" data-framework="native">原生JavaScript</button>
+      <button class="framework-btn" data-framework="react">React</button>
+      <button class="framework-btn" data-framework="vue">Vue</button>
+    </div>
+    
+    <div class="implementation-tabs">
+      <button class="implementation-btn active" data-implementation="traditional">传统方法</button>
+      <button class="implementation-btn" data-implementation="css-transform">CSS变换</button>
+      <button class="implementation-btn" data-implementation="chunked">数据分段</button>
+      <button class="implementation-btn" data-implementation="worker">Web Worker</button>
+      <button class="implementation-btn" data-implementation="dynamic-height">动态高度</button>
+      <button class="implementation-btn" data-implementation="canvas">Canvas</button>
+      <button class="implementation-btn" data-implementation="intersection">Intersection Observer</button>
+    </div>
+    
+    <div class="demo-content">
+      <h2 id="demo-title">原生JavaScript - 传统方法</h2>
+      <div class="list-container" id="list-container"></div>
+      <div class="performance-stats" id="performance-stats">
+        <div class="stats-item">
+          <span class="stats-label">初始化时间：</span>
+          <span id="init-time">计算中...</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-label">数据量：</span>
+          <span id="data-count">1,000,000 条</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-label">实现方式：</span>
+          <span id="implementation-type">传统方法</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-label">技术栈：</span>
+          <span id="framework-type">原生JavaScript</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 测试数据生成 -->
+  <script>
+    // 生成百万级测试数据
+    function generateData(count) {
+      console.time('Generate Data');
+      const data = [];
+      for (let i = 1; i <= count; i++) {
+        data.push(`Item ${i}`);
+      }
+      console.timeEnd('Generate Data');
+      return data;
+    }
+    
+    const millionData = generateData(1000000);
+    console.log('测试数据生成完成:', millionData.length, '条');
+    
+    // 当前选择的框架和实现方法
+    let currentFramework = 'native';
+    let currentImplementation = 'traditional';
+    let currentList = null;
+    
+    // 框架按钮点击事件
+    document.querySelectorAll('.framework-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.framework-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentFramework = this.getAttribute('data-framework');
+        updateDemo();
+      });
+    });
+    
+    // 实现方法按钮点击事件
+    document.querySelectorAll('.implementation-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.implementation-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentImplementation = this.getAttribute('data-implementation');
+        updateDemo();
+      });
+    });
+    
+    // 更新演示
+    function updateDemo() {
+      const container = document.getElementById('list-container');
+      const title = document.getElementById('demo-title');
+      const initTimeEl = document.getElementById('init-time');
+      const implementationTypeEl = document.getElementById('implementation-type');
+      const frameworkTypeEl = document.getElementById('framework-type');
+      
+      // 清空容器
+      container.innerHTML = '';
+      
+      // 销毁之前的列表实例
+      if (currentList && currentList.destroy) {
+        currentList.destroy();
+      }
+      
+      // 更新标题和信息
+      const frameworkNames = {
+        'native': '原生JavaScript',
+        'react': 'React',
+        'vue': 'Vue'
+      };
+      
+      const implementationNames = {
+        'traditional': '传统方法',
+        'css-transform': 'CSS变换',
+        'chunked': '数据分段',
+        'worker': 'Web Worker',
+        'dynamic-height': '动态高度',
+        'canvas': 'Canvas',
+        'intersection': 'Intersection Observer'
+      };
+      
+      title.textContent = `${frameworkNames[currentFramework]} - ${implementationNames[currentImplementation]}`;
+      implementationTypeEl.textContent = implementationNames[currentImplementation];
+      frameworkTypeEl.textContent = frameworkNames[currentFramework];
+      initTimeEl.textContent = '初始化中...';
+      
+      // 根据选择的框架和实现方法初始化列表
+      initTimeEl.textContent = '不支持的组合';
+      
+      // 注意：由于环境限制，这里只展示原生JavaScript版本的实现
+      // React和Vue版本需要在支持的环境中运行
+      if (currentFramework === 'native') {
+        initNativeList();
+      }
+    }
+    
+    // 初始化原生JavaScript列表
+    function initNativeList() {
+      const container = document.getElementById('list-container');
+      const initTimeEl = document.getElementById('init-time');
+      
+      console.time('Init List');
+      
+      try {
+        switch (currentImplementation) {
+          case 'traditional':
+            // 传统方法 - 使用之前创建的VirtualList
+            if (typeof VirtualList !== 'undefined') {
+              currentList = new VirtualList(container, {
+                itemHeight: 50,
+                visibleCount: 10,
+                buffer: 5
+              });
+              currentList.setData(millionData);
+            }
+            break;
+            
+          case 'css-transform':
+            // CSS变换方法
+            if (typeof CSSTransformVirtualList !== 'undefined') {
+              currentList = new CSSTransformVirtualList(container, {
+                itemHeight: 50,
+                visibleCount: 10,
+                buffer: 5
+              });
+              currentList.setData(millionData);
+            }
+            break;
+            
+          case 'chunked':
+            // 数据分段方法
+            if (typeof ChunkedVirtualList !== 'undefined') {
+              currentList = new ChunkedVirtualList(container, {
+                itemHeight: 50,
+                visibleCount: 10,
+                buffer: 5,
+                chunkSize: 100
+              });
+              currentList.setData(millionData);
+            }
+            break;
+            
+          case 'worker':
+            // Web Worker方法
+            if (typeof WorkerVirtualList !== 'undefined') {
+              currentList = new WorkerVirtualList(container, {
+                itemHeight: 50,
+                visibleCount: 10,
+                buffer: 5,
+                workerPath: './src/native/worker.js'
+              });
+              currentList.setData(millionData);
+            }
+            break;
+            
+          case 'dynamic-height':
+            // 动态高度方法
+            if (typeof DynamicHeightVirtualList !== 'undefined') {
+              currentList = new DynamicHeightVirtualList(container, {
+                estimateHeight: 50,
+                visibleCount: 10,
+                buffer: 5
+              });
+              currentList.setData(millionData);
+            }
+            break;
+            
+          case 'canvas':
+            // Canvas方法
+            if (typeof CanvasVirtualList !== 'undefined') {
+              currentList = new CanvasVirtualList(container, {
+                itemHeight: 50,
+                visibleCount: 10,
+                buffer: 5
+              });
+              currentList.setData(millionData);
+            }
+            break;
+            
+          case 'intersection':
+            // Intersection Observer方法
+            if (typeof IntersectionVirtualList !== 'undefined') {
+              currentList = new IntersectionVirtualList(container, {
+                itemHeight: 50,
+                visibleCount: 10,
+                buffer: 5
+              });
+              currentList.setData(millionData);
+            }
+            break;
+        }
+        
+        console.timeEnd('Init List');
+        initTimeEl.textContent = `${performance.now().toFixed(2)}ms`;
+      } catch (error) {
+        console.error('初始化列表失败:', error);
+        initTimeEl.textContent = '初始化失败';
+      }
+    }
+    
+    // 初始化演示
+    window.addEventListener('DOMContentLoaded', function() {
+      // 加载原生JavaScript实现
+      const scripts = [
+        './src/native/VirtualList.js',
+        './src/native/CSSTransformVirtualList.js',
+        './src/native/ChunkedVirtualList.js',
+        './src/native/WorkerVirtualList.js',
+        './src/native/DynamicHeightVirtualList.js',
+        './src/native/CanvasVirtualList.js',
+        './src/native/IntersectionVirtualList.js'
+      ];
+      
+      // 动态加载脚本
+      let loaded = 0;
+      scripts.forEach(src => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = function() {
+          loaded++;
+          if (loaded === scripts.length) {
+            // 所有脚本加载完成后初始化
+            updateDemo();
+          }
+        };
+        script.onerror = function() {
+          console.error('加载脚本失败:', src);
+          loaded++;
+          if (loaded === scripts.length) {
+            updateDemo();
+          }
+        };
+        document.head.appendChild(script);
+      });
+    });
+  </script>
+</body>
+</html>
